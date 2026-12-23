@@ -1,6 +1,6 @@
 {
   "name": "@code-plate/iran-cities",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "لیست کامل استان‌ها و شهرهای ایران (فارسی/انگلیسی) به‌همراه ابزارهای جستجو - بدون وابستگی، سازگار با هر فریمورک جاوااسکریپتی (React, Next.js, Vue, Angular, Node.js/Express و ...)",
   "keywords": [
     "iran",
@@ -25,7 +25,7 @@
     "type": "git",
     "url": "git+https://github.com/MJavadSF/Iran-Cities.git"
   },
-  "homepage": "https://github.com/MJavadSF/Iran-Cities#readme",
+  "homepage": "https://mjavadsf.github.io/Iran-Cities/",
   "bugs": {
     "url": "https://github.com/MJavadSF/Iran-Cities/issues"
   },
@@ -210,13 +210,14 @@
     "dev": "npm run generate:data && tsdown --watch",
     "pretypecheck": "npm run generate:data",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src test scripts",
+    "lint": "oxlint --deny-warnings src test scripts bench",
     "validate": "node scripts/validate-data.mjs",
     "test:unit": "npm run generate:data && vitest run",
     "test": "npm run validate && npm run typecheck && npm run lint && vitest run",
     "test:dist": "node scripts/smoke-test.mjs",
     "lint:package": "node scripts/lint-package.mjs",
     "size": "size-limit",
+    "bench": "node bench/search.mjs",
     "prepublishOnly": "npm test && npm run build && npm run test:dist && npm run lint:package && npm run size",
     "test:coverage": "npm run generate:data && vitest run --coverage"
   },

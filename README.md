@@ -459,6 +459,7 @@ Wherever a query is expected, you can pass a Persian name, an English id, an Eng
 | `maxDistance` | `2` | Maximum edit distance with `fuzzy`; capped at a third of the query length |
 | `emptyQuery` | `'all'` | What an empty query returns: `'all'` or `'none'` |
 | `keyboardFix` | `true` | When nothing matches, retry with the other keyboard layout |
+| `province` | – | Search inside one province (id, Persian or English name) |
 
 </details>
 
@@ -541,6 +542,8 @@ Diacritics, tatweel (`ـ`), zero-width non-joiners, spaces, `-`, `_` and apostro
 
 **Keyboard layout.** When a query finds nothing, it's retried as if it had been typed on the other keyboard layout: `jivhk` → `تهران`, `ساهقشظ` → `shiraz`. Turn this off with `{ keyboardFix: false }`.
 
+**City and province together.** `اصفهان نجف آباد`, `نجف آباد، اصفهان` and `isfahan najafabad` all find Najafabad in Isfahan. To search inside one province, pass `{ province: 'isfahan' }`.
+
 **Ranking.** Exact match first, then prefix, then substring, then (with `fuzzy`) edit distance. Equal scores put provincial capitals first, then Persian alphabetical order.
 
 **Shared names.** 25 city names exist in more than one province. Without a province, `getCity(name)` returns the provincial capital, otherwise the better-known city, otherwise the lowest id. When it matters, check `isAmbiguousCityName(name)`, then pass the province or let the user choose from `getCitiesByName(name)`.
@@ -593,15 +596,10 @@ npm install
 npm test              # data validation, TypeScript 7, Oxlint, Vitest
 npm run build         # tsdown (Rolldown + Oxc)
 npm run test:dist     # smoke test of the built files
+npm run bench         # search and lookup timings of the built files
 ```
 
-To publish a new version, update `version` in `package.json` and `CHANGELOG.md`, then run:
-
-```bash
-npm publish --access public
-```
-
-`npm publish` runs every check first (tests, build, smoke test, package lint and size budget) and stops if any of them fails.
+To publish a new version, update `version` in `package.json` and `CHANGELOG.md`, merge to `main`, and create a GitHub Release with the tag `v<version>`. The [`publish.yml`](./.github/workflows/publish.yml) workflow checks that the tag matches `package.json`, runs every check (tests, build, smoke test, package lint and size budget) and publishes to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored. A Release marked as a pre-release is published under the `next` tag.
 
 ## License and credits
 

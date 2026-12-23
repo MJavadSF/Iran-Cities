@@ -1,4 +1,4 @@
-import type { RawCity, RawProvince } from './core';
+import type { RawCity, RawProvince } from './dataset';
 
 type PackedProvince = [number, string, string, string, number, string, number[], number];
 type PackedExtra = [number, string | 0, string[] | 0, 0 | 1, string[] | 0];

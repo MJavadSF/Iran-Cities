@@ -461,6 +461,7 @@ psql mydb < iran-cities.sql
 | `maxDistance` | `2` | حداکثر فاصله‌ی ویرایشی در حالت `fuzzy`؛ حداکثر یک‌سوم طول query |
 | `emptyQuery` | `'all'` | خروجی query خالی: `'all'` یا `'none'` |
 | `keyboardFix` | `true` | اگر نتیجه‌ای نبود، با چیدمان کیبورد دیگر دوباره جستجو می‌کند |
+| `province` | – | جستجو فقط در یک استان (id، نام فارسی یا انگلیسی) |
 
 </details>
 
@@ -543,6 +544,8 @@ interface FlatCity extends City {
 
 **چیدمان کیبورد.** اگر جستجو نتیجه‌ای نداشته باشد، دوباره طوری جستجو می‌شود که انگار با چیدمان دیگر تایپ شده: `jivhk` ← `تهران` و `ساهقشظ` ← `shiraz`. با `{ keyboardFix: false }` خاموش می‌شود.
 
+**شهر و استان با هم.** `اصفهان نجف آباد`، `نجف آباد، اصفهان` و `isfahan najafabad` هر سه نجف‌آباد اصفهان را پیدا می‌کنند. برای جستجو در یک استان، `{ province: 'isfahan' }` را بدهید.
+
 **ترتیب نتایج.** اول تطابق کامل، بعد شروع نام، بعد شامل‌بودن، و بعد (با `fuzzy`) فاصله‌ی ویرایشی. در امتیاز برابر، مراکز استان اول می‌آیند و بعد ترتیب الفبای فارسی.
 
 **نام‌های تکراری.** ۲۵ نام شهر در بیش از یک استان وجود دارد. بدون استان، `getCity(name)` مرکز استان را برمی‌گرداند، وگرنه شهر شناخته‌شده‌تر را، وگرنه کوچک‌ترین id را. اگر انتخاب مهم است، با `isAmbiguousCityName(name)` چک کنید و استان را هم بدهید یا انتخاب را از `getCitiesByName(name)` به کاربر بسپارید.
@@ -595,15 +598,10 @@ npm install
 npm test              # اعتبارسنجی داده، TypeScript 7، Oxlint، Vitest
 npm run build         # tsdown (Rolldown + Oxc)
 npm run test:dist     # smoke test فایل‌های build شده
+npm run bench         # زمان جستجو و lookup روی فایل‌های build شده
 ```
 
-برای انتشار نسخه‌ی جدید، `version` را در `package.json` و `CHANGELOG.md` به‌روز کنید و بعد:
-
-```bash
-npm publish --access public
-```
-
-`npm publish` قبل از انتشار همه‌ی بررسی‌ها را اجرا می‌کند (تست‌ها، build، smoke test، lint پکیج و بودجه‌ی حجم) و اگر یکی خطا بدهد، انتشار متوقف می‌شود.
+برای انتشار نسخه‌ی جدید، `version` را در `package.json` و `CHANGELOG.md` به‌روز کنید، در `main` ادغام کنید و یک GitHub Release با تگ `v<version>` بسازید. فایل [`publish.yml`](./.github/workflows/publish.yml) یکی‌بودن تگ و `package.json` را بررسی می‌کند، همه‌ی بررسی‌ها را اجرا می‌کند (تست‌ها، build، smoke test، lint پکیج و بودجه‌ی حجم) و با [trusted publishing](https://docs.npmjs.com/trusted-publishers) در npm منتشر می‌کند؛ پس هیچ توکنی ذخیره نمی‌شود. Releaseهای pre-release با تگ `next` منتشر می‌شوند.
 
 ## مجوز و منابع
 

@@ -3,6 +3,12 @@ title: Data
 description: What the data contains, where it comes from, and downloads for other languages.
 ---
 
+import CityTable from '../../../components/CityTable.tsx';
+import Downloads from '../../../components/Downloads.astro';
+
+<CityTable client:visible lang="en" />
+
+
 | | |
 |---|---:|
 | Provinces | 31 |
@@ -20,6 +26,8 @@ description: What the data contains, where it comes from, and downloads for othe
 Every coordinate is checked against the province boundaries in CI: all 1,152 points lie inside their own province. For the other 100 cities `coordinates` is `undefined`; no guessed values are filled in.
 
 ## Downloads for other languages
+
+<Downloads lang="en" />
 
 The package ships the same data as plain files, for Laravel, Django, Go and anything else:
 

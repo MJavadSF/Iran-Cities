@@ -1,0 +1,13 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const fa = Astro.locals.starlightRoute.lang === 'fa';
+---
+
+<Default />
+<p class="site-credits">
+  {fa ? 'مرزها:' : 'Boundaries:'}
+  {' '}<a href="https://www.openstreetmap.org/copyright"><bdi>© OpenStreetMap contributors</bdi></a>{' '}
+  {fa ? 'از geoBoundaries با مجوز ODbL. مختصات:' : 'via geoBoundaries, ODbL. Coordinates:'}
+  {' '}<a href="https://www.geonames.org">GeoNames</a>{fa ? ' با مجوز CC BY 4.0.' : ', CC BY 4.0.'}
+</p>

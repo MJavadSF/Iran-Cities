@@ -1,0 +1,50 @@
+---
+import budgets from '../../../.size-limit.json';
+import { formatNumber } from '../lib/format';
+
+interface Props {
+  lang: 'en' | 'fa';
+}
+
+const { lang } = Astro.props;
+const fa = lang === 'fa';
+
+const entries = [
+  { path: '', budget: 'core', en: 'Lookup, search, coordinates and distances', fa: 'یافتن، جستجو، مختصات و فاصله' },
+  { path: '/lite', budget: 'lite', en: 'The same without coordinates', fa: 'همان، بدون مختصات' },
+  { path: '/lite/react', budget: 'lite/react', en: 'Hooks for React and Next.js', fa: 'هوک‌ها برای React و Next.js' },
+  { path: '/lite/react/components', budget: 'lite/react/components', en: 'Ready form fields', fa: 'فیلدهای آماده‌ی فرم' },
+  { path: '/zod', budget: 'zod (without zod)', en: 'Server-side validation', fa: 'اعتبارسنجی سمت سرور' },
+  { path: '/boundaries', budget: 'boundaries (with core)', en: 'GeoJSON borders and point lookup', fa: 'مرزهای GeoJSON و یافتن استان یک نقطه' },
+];
+
+function limitOf(name: string): string {
+  const limit = budgets.find((budget) => budget.name === name)?.limit ?? '';
+  return `${formatNumber(Number.parseFloat(limit), lang)} ${fa ? 'کیلوبایت' : 'KB'}`;
+}
+---
+
+<div class="entries not-content">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{fa ? 'مسیر import' : 'Import path'}</th>
+        <th scope="col">{fa ? 'چه می‌دهد' : 'What you get'}</th>
+        <th scope="col">{fa ? 'سقف حجم با brotli' : 'Size limit, brotli'}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        entries.map((entry) => (
+          <tr>
+            <td>
+              <code dir="ltr">@code-plate/iran-cities{entry.path}</code>
+            </td>
+            <td>{entry[lang]}</td>
+            <td>{limitOf(entry.budget)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

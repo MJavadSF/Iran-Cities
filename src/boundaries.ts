@@ -1,4 +1,5 @@
 import data from './boundaries.json' with { type: 'json' };
+import { deepFreeze } from './freeze';
 import { getProvinceById } from './index';
 import type { LatLng, Province, ProvinceId } from './types';
 
@@ -30,7 +31,7 @@ export interface ProvinceAtOptions {
   maxDistanceKm?: number;
 }
 
-type Ring = readonly Position[];
+type Ring = Float64Array;
 
 interface IndexedFeature {
   id: ProvinceId;
@@ -41,29 +42,36 @@ interface IndexedFeature {
   maxLat: number;
 }
 
-function deepFreeze<T>(value: T): T {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const key of Object.keys(value as object)) deepFreeze((value as Record<string, unknown>)[key]);
-  }
-  return value;
-}
-
 export const provinceBoundaries: ProvinceBoundaries = deepFreeze(data as unknown as ProvinceBoundaries);
+
+const featureById = new Map<ProvinceId, ProvinceFeature>(
+  provinceBoundaries.features.map((feature) => [feature.id, feature]),
+);
 
 const KM_PER_DEGREE = 111.195;
 
+function toRing(positions: readonly Position[]): Ring {
+  const ring = new Float64Array(positions.length * 2);
+  positions.forEach(([lng, lat], i) => {
+    ring[i * 2] = lng;
+    ring[i * 2 + 1] = lat;
+  });
+  return ring;
+}
+
 const indexed: IndexedFeature[] = provinceBoundaries.features.map((feature) => {
-  const polygons: (readonly Ring[])[] =
-    feature.geometry.type === 'Polygon'
-      ? [feature.geometry.coordinates]
-      : feature.geometry.coordinates.map((polygon) => polygon);
+  const { geometry } = feature;
+  const shapes = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  const polygons = shapes.map((rings) => rings.map(toRing));
   let minLng = Infinity;
   let minLat = Infinity;
   let maxLng = -Infinity;
   let maxLat = -Infinity;
   for (const polygon of polygons) {
-    for (const [lng, lat] of polygon[0] ?? []) {
+    const outer = polygon[0] ?? [];
+    for (let i = 0; i < outer.length; i += 2) {
+      const lng = outer[i] as number;
+      const lat = outer[i + 1] as number;
       if (lng < minLng) minLng = lng;
       if (lng > maxLng) maxLng = lng;
       if (lat < minLat) minLat = lat;
@@ -75,10 +83,14 @@ const indexed: IndexedFeature[] = provinceBoundaries.features.map((feature) => {
 
 function insideRing(lng: number, lat: number, ring: Ring): boolean {
   let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i] as Position;
-    const [xj, yj] = ring[j] as Position;
+  let xj = ring[ring.length - 2] as number;
+  let yj = ring[ring.length - 1] as number;
+  for (let i = 0; i < ring.length; i += 2) {
+    const xi = ring[i] as number;
+    const yi = ring[i + 1] as number;
     if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+    xj = xi;
+    yj = yi;
   }
   return inside;
 }
@@ -92,13 +104,13 @@ function insidePolygon(lng: number, lat: number, polygon: readonly Ring[]): bool
   return true;
 }
 
-function distanceToSegmentKm(lng: number, lat: number, a: Position, b: Position): number {
+function distanceToSegmentKm(lng: number, lat: number, ring: Ring, end: number): number {
   const kx = KM_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
   const ky = KM_PER_DEGREE;
-  const ax = (a[0] - lng) * kx;
-  const ay = (a[1] - lat) * ky;
-  const bx = (b[0] - lng) * kx;
-  const by = (b[1] - lat) * ky;
+  const ax = ((ring[end - 2] as number) - lng) * kx;
+  const ay = ((ring[end - 1] as number) - lat) * ky;
+  const bx = ((ring[end] as number) - lng) * kx;
+  const by = ((ring[end + 1] as number) - lat) * ky;
   const dx = bx - ax;
   const dy = by - ay;
   const lengthSquared = dx * dx + dy * dy;
@@ -122,8 +134,8 @@ function distanceToFeatureKm(lng: number, lat: number, feature: IndexedFeature, 
   let best = Infinity;
   for (const polygon of feature.polygons) {
     for (const ring of polygon) {
-      for (let i = 1; i < ring.length; i++) {
-        const d = distanceToSegmentKm(lng, lat, ring[i - 1] as Position, ring[i] as Position);
+      for (let i = 2; i < ring.length; i += 2) {
+        const d = distanceToSegmentKm(lng, lat, ring, i);
         if (d < best) best = d;
       }
     }
@@ -162,5 +174,5 @@ export function getProvinceAt(point: LatLng, options: ProvinceAtOptions = {}): P
 }
 
 export function getProvinceBoundary(provinceId: ProvinceId): ProvinceFeature | undefined {
-  return provinceBoundaries.features.find((feature) => feature.id === provinceId);
+  return featureById.get(provinceId);
 }

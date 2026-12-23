@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProvinceAt, getProvinceBoundary, provinceBoundaries } from '../src/boundaries';
-import { displayNameFromSlug } from '../src/core';
+import { displayNameFromSlug } from '../src/dataset';
 import {
   DATA_CHANGES,
   DATA_VERSION,
