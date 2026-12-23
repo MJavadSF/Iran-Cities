@@ -119,15 +119,10 @@ export function createComponents(api: IranCities, hooks: IranCitiesHooks): IranC
       setText(selected ? displayName(selected, locale) : '');
     }, [selected, locale]);
 
-    const results = React.useMemo(() => {
-      const found = api.searchCities(text, {
-        fuzzy,
-        emptyQuery: scopeId === undefined ? 'none' : 'all',
-        limit: scopeId === undefined ? limit : undefined,
-      });
-      const scoped = scopeId === undefined ? found : found.filter((c) => c.provinceId === scopeId);
-      return scoped.slice(0, limit);
-    }, [text, fuzzy, limit, scopeId]);
+    const results = React.useMemo(
+      () => api.searchCities(text, { fuzzy, limit, province: scopeId, emptyQuery: scopeId === undefined ? 'none' : 'all' }),
+      [text, fuzzy, limit, scopeId],
+    );
 
     const withProvince = showProvince ?? scopeId === undefined;
 

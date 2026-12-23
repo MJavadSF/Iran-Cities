@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.1.0
+
+No breaking changes. The data is the same as in 2.0.
+
+### Added
+- `SearchOptions.province` searches inside one province.
+- Queries that name a city and its province together now find the city: `اصفهان نجف آباد`, `نجف آباد، اصفهان`, `isfahan najafabad`. This only applies when the whole query matches nothing.
+
+### Changed
+- Search is about 10 to 25 times faster for new queries and over 1,000 times faster for repeated ones (`npm run bench`). Results and their order are unchanged and checked against a plain scan in the tests.
+- `getCity(name, province)` and `getNearestCities()` are about 20 times faster, and `getProvinceAt()` about 5 times.
+- The name index and the search index are built on first use, so importing the package does less work.
+- `CityCombobox` with a `province` searches only that province.
+
+### Fixed
+- `useCitySearch` and `useProvinceSearch` ignored `keyboardFix: false`.
+
+### Tooling
+- Releases are published from GitHub Actions with npm trusted publishing and provenance.
+- CI failed at the pack step and skipped the runtime, TypeScript and Next.js jobs.
+- Line endings are normalized to LF.
+
+## 2.0.1
+- **Changed:** `homepage` points to the documentation site.
+
 ## 2.0.0
 
 See [MIGRATION.md](./MIGRATION.md) ([فارسی](./MIGRATION.fa.md)) for upgrade steps. Supported Node.js (14+), React (16.8+) and TypeScript (3.9+) versions are unchanged.

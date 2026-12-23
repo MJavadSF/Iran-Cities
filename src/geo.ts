@@ -1,5 +1,6 @@
 import type {
   CoordinateConfidence,
+  Coordinates,
   FlatCity,
   IranCities,
   IranCitiesGeo,
@@ -10,6 +11,7 @@ import type {
 } from './types';
 
 const EARTH_RADIUS_KM = 6371.0088;
+const DEFAULT_NEAREST_LIMIT = 5;
 
 const CONFIDENCE_LEVEL: Readonly<Record<CoordinateConfidence, number>> = { low: 0, medium: 1, high: 2 };
 
@@ -36,6 +38,33 @@ function isLatLng(value: unknown): value is LatLng {
   );
 }
 
+interface UnitVector {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+interface CityPosition extends UnitVector {
+  readonly city: FlatCity;
+  readonly coordinates: Coordinates;
+  readonly level: number;
+}
+
+interface Candidate {
+  readonly position: CityPosition;
+  readonly chord: number;
+}
+
+function toUnitVector({ lat, lng }: LatLng): UnitVector {
+  const phi = toRadians(lat);
+  const lambda = toRadians(lng);
+  return { x: Math.cos(phi) * Math.cos(lambda), y: Math.cos(phi) * Math.sin(lambda), z: Math.sin(phi) };
+}
+
+function isCloser(a: Candidate | undefined, b: Candidate | undefined): boolean {
+  return !!a && !!b && a.chord < b.chord;
+}
+
 export function createGeo(api: IranCities): IranCitiesGeo {
   function resolve(point: LatLng | Query): { coords?: LatLng; city?: FlatCity } {
     if (isLatLng(point)) return { coords: { lat: point.lat, lng: point.lng } };
@@ -50,23 +79,45 @@ export function createGeo(api: IranCities): IranCitiesGeo {
     return a && b ? haversine(a, b) : undefined;
   }
 
+  let positions: CityPosition[] | undefined;
+
+  function getPositions(): CityPosition[] {
+    positions ??= api
+      .getAllCities()
+      .filter((city) => city.coordinates)
+      .map((city) => {
+        const coordinates = city.coordinates as Coordinates;
+        return { city, coordinates, level: CONFIDENCE_LEVEL[coordinates.confidence], ...toUnitVector(coordinates) };
+      });
+    return positions;
+  }
+
   function getNearestCities(point: LatLng | Query, options: NearestCitiesOptions = {}): NearestCity[] {
     const { coords, city: origin } = resolve(point);
     if (!coords) return [];
-    const limit = typeof options.limit === 'number' && options.limit >= 0 ? Math.floor(options.limit) : 5;
-    const minLevel = CONFIDENCE_LEVEL[options.minConfidence ?? 'low'] ?? 0;
-    const maxDistanceKm =
-      typeof options.maxDistanceKm === 'number' && options.maxDistanceKm >= 0 ? options.maxDistanceKm : Infinity;
+    const { limit, minConfidence, maxDistanceKm } = options;
+    const size = typeof limit === 'number' && limit >= 0 ? Math.floor(limit) || Infinity : DEFAULT_NEAREST_LIMIT;
+    const minLevel = CONFIDENCE_LEVEL[minConfidence ?? 'low'] ?? 0;
+    const maxKm = typeof maxDistanceKm === 'number' && maxDistanceKm >= 0 ? maxDistanceKm : Infinity;
 
-    const results: NearestCity[] = [];
-    for (const city of api.getAllCities()) {
-      if (!city.coordinates || city === origin) continue;
-      if (CONFIDENCE_LEVEL[city.coordinates.confidence] < minLevel) continue;
-      const distanceKm = haversine(coords, city.coordinates);
-      if (distanceKm <= maxDistanceKm) results.push({ city, distanceKm });
+    const { x, y, z } = toUnitVector(coords);
+    const candidates: Candidate[] = [];
+    for (const position of getPositions()) {
+      if (position.city === origin || position.level < minLevel) continue;
+      const chord = (position.x - x) ** 2 + (position.y - y) ** 2 + (position.z - z) ** 2;
+      if (candidates.length >= size && chord >= (candidates[size - 1] as Candidate).chord) continue;
+      candidates.push({ position, chord });
+      if (size === Infinity) continue;
+      for (let i = candidates.length - 1; i > 0 && isCloser(candidates[i], candidates[i - 1]); i--) {
+        [candidates[i - 1], candidates[i]] = [candidates[i] as Candidate, candidates[i - 1] as Candidate];
+      }
+      if (candidates.length > size) candidates.pop();
     }
-    results.sort((a, b) => a.distanceKm - b.distanceKm || a.city.id - b.city.id);
-    return limit > 0 ? results.slice(0, limit) : results;
+
+    return candidates
+      .map(({ position }) => ({ city: position.city, distanceKm: haversine(coords, position.coordinates) }))
+      .filter(({ distanceKm }) => distanceKm <= maxKm)
+      .sort((a, b) => a.distanceKm - b.distanceKm || a.city.id - b.city.id);
   }
 
   return { getDistance, getNearestCities };

@@ -65,6 +65,7 @@ export interface SearchOptions {
   maxDistance?: number;
   emptyQuery?: 'all' | 'none';
   keyboardFix?: boolean;
+  province?: Query;
 }
 
 export interface NearestCitiesOptions {

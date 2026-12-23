@@ -115,10 +115,10 @@ export function createHooks(api: IranCities): IranCitiesHooks {
   }
 
   function useStableOptions(options: SearchOptions | undefined): SearchOptions {
-    const { limit, locale, fuzzy, maxDistance, emptyQuery } = options ?? {};
+    const { limit, locale, fuzzy, maxDistance, emptyQuery, keyboardFix, province } = options ?? {};
     return useMemo(
-      () => ({ limit, locale, fuzzy, maxDistance, emptyQuery }),
-      [limit, locale, fuzzy, maxDistance, emptyQuery],
+      () => ({ limit, locale, fuzzy, maxDistance, emptyQuery, keyboardFix, province }),
+      [limit, locale, fuzzy, maxDistance, emptyQuery, keyboardFix, province],
     );
   }
 
