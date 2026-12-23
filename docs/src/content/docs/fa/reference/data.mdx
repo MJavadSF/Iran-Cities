@@ -3,6 +3,12 @@ title: داده‌ها
 description: محتوای داده‌ها، منبع آن‌ها، و فایل‌های قابل دانلود برای زبان‌های دیگر.
 ---
 
+import CityTable from '../../../../components/CityTable.tsx';
+import Downloads from '../../../../components/Downloads.astro';
+
+<CityTable client:visible lang="fa" />
+
+
 | | |
 |---|---:|
 | استان | ۳۱ |
@@ -20,6 +26,8 @@ description: محتوای داده‌ها، منبع آن‌ها، و فایل�
 همه‌ی مختصات در CI با مرز استان‌ها بررسی می‌شوند و هر ۱۱۵۲ نقطه داخل استان خودشان هستند. برای ۱۰۰ شهر باقی‌مانده `coordinates` برابر `undefined` است و هیچ مقدار حدسی گذاشته نشده.
 
 ## دانلود برای زبان‌های دیگر
+
+<Downloads lang="fa" />
 
 پکیج همین داده‌ها را به‌صورت فایل معمولی هم دارد، برای Laravel، Django، Go و هر زبان دیگری:
 

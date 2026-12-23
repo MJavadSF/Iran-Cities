@@ -17,6 +17,11 @@ No breaking changes. The data is the same as in 2.0.
 ### Fixed
 - `useCitySearch` and `useProvinceSearch` ignored `keyboardFix: false`.
 
+### Documentation
+- New landing page built around an interactive map of the provinces, drawn from the package's own boundaries.
+- Playground with search, distance and point lookup on one map, ready-to-copy code and shareable links.
+- Searchable table of all cities and direct CSV, JSON, SQL and GeoJSON downloads.
+
 ### Tooling
 - Releases are published from GitHub Actions with npm trusted publishing and provenance.
 - CI failed at the pack step and skipped the runtime, TypeScript and Next.js jobs.

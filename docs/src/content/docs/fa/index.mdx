@@ -1,33 +1,61 @@
 ---
 title: شهرهای ایران
-description: همه‌ی استان‌ها و شهرهای ایران، به فارسی و انگلیسی، همراه با جستجو، مختصات و مرزها.
+description: همه‌ی استان‌ها و شهرهای ایران برای جاوااسکریپت، به فارسی و انگلیسی، همراه با جستجو، مختصات و مرزها.
 template: splash
+head:
+  - tag: title
+    content: شهرهای ایران، کتابخانه‌ی استان‌ها و شهرها برای جاوااسکریپت
 hero:
-  tagline: همه‌ی استان‌ها و شهرهای ایران، به فارسی و انگلیسی. جستجوی سریع و فارسی‌فهم، مختصات، مرز استان‌ها و کامپوننت‌های آماده‌ی React.
-  image:
-    file: ../../../assets/logo.svg
+  title: همه‌ی شهرهای ایران، آماده برای فرم شما
+  tagline: کتابخانه‌ی جاوااسکریپت با ۳۱ استان و ۱۲۵۲ شهر به فارسی و انگلیسی، برای React و Next.js و Node.js.
   actions:
-    - text: شروع کنید
+    - text: نصب کتابخانه
       link: /Iran-Cities/fa/guides/getting-started/
-      icon: left-arrow
-    - text: امتحان زنده
+      variant: primary
+    - text: باز کردن زمین بازی
       link: /Iran-Cities/fa/playground/
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import EntryPoints from '../../../components/EntryPoints.astro';
+import Downloads from '../../../components/Downloads.astro';
+import FormDemo from '../../../components/FormDemo.tsx';
+import SearchDemo from '../../../components/SearchDemo.tsx';
 
-<CardGrid stagger>
-  <Card title="داده‌ی کامل" icon="information">
-    ۳۱ استان و ۱۲۵۲ شهر با id ثابت، نام فارسی و انگلیسی، کد تلفن، مرکز استان، استان‌های همسایه و مختصات ۱۱۵۲ شهر.
-  </Card>
-  <Card title="جستجوی فارسی‌فهم" icon="magnifier">
-    «ي/ی»، «ك/ک»، «آ/ا»، نیم‌فاصله، اعراب و ارقام فارسی را می‌شناسد، غلط تایپی را تحمل می‌کند و متنی را که با کیبورد اشتباه تایپ شده خودش درست می‌کند.
-  </Card>
-  <Card title="ساخته‌شده برای Next.js" icon="rocket">
-    هسته‌ی مناسب سرور، هوک‌های `"use client"`، کامپوننت‌های دسترس‌پذیر با CSS خام، و اسکیمای Zod و Valibot برای Server Actionها.
-  </Card>
-  <Card title="سبک و امن" icon="approve-check">
-    بدون وابستگی، ESM و CJS، نسخه‌ی `lite` بدون مختصات، داده‌ی freeze شده، و تایپ‌هایی که از TypeScript 3.9 تا 7 کار می‌کنند.
-  </Card>
-</CardGrid>
+<section class="landing-section">
+
+## جستجویی که فارسی را همان‌طور که تایپ می‌شود می‌خواند
+
+غلط تایپی، حروف عربی، کیبورد اشتباه و نوشتن استان و شهر در یک خط، همه به شهر درست می‌رسند.
+
+<div class="not-content"><SearchDemo client:visible lang="fa" /></div>
+
+</section>
+
+<section class="landing-section landing-section-tinted">
+
+## فیلد استان و شهر، سازگار با کیبورد و صفحه‌خوان
+
+فیلدها را تغییر دهید تا کد هم تغییر کند. استایل‌ها CSS ساده با متغیر هستند و با طراحی خودتان هماهنگ می‌شوند.
+
+<div class="not-content"><FormDemo client:visible lang="fa" /></div>
+
+</section>
+
+<section class="landing-section">
+
+## فقط بخشی را import کنید که صفحه لازم دارد
+
+بدون هیچ وابستگی. هر مسیر سقف حجمی دارد که با هر تغییر بررسی می‌شود.
+
+<EntryPoints lang="fa" />
+
+</section>
+
+<section class="landing-section landing-section-sign">
+
+## همین داده برای Laravel، Django، Go یا هر پایگاه داده
+
+<Downloads lang="fa" />
+
+</section>

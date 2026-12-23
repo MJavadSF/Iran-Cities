@@ -1,0 +1,23 @@
+---
+import Atlas from './Atlas';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const lang = Astro.locals.starlightRoute.lang === 'fa' ? 'fa' : 'en';
+const { title = data.title, tagline, actions = [] } = data.hero ?? {};
+---
+
+<div class="landing-hero not-content">
+  <Atlas client:load lang={lang}>
+    <h1 id="_top" data-page-title>{title}</h1>
+    <p class="landing-lead">{tagline}</p>
+    <div class="landing-actions">
+      {
+        actions.map(({ text, link, variant }) => (
+          <a class:list={['button', variant === 'primary' ? 'button-solid' : 'button-quiet']} href={link}>
+            {text}
+          </a>
+        ))
+      }
+    </div>
+  </Atlas>
+</div>

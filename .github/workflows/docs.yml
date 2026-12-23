@@ -3,7 +3,7 @@ name: Docs
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'src/**', 'package.json', '.github/workflows/docs.yml']
+    paths: ['docs/**', 'src/**', 'package.json', '.size-limit.json', '.github/workflows/docs.yml']
   pull_request:
     paths: ['docs/**', 'src/**']
   workflow_dispatch:

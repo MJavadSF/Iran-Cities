@@ -1,0 +1,24 @@
+---
+interface Props {
+  lang: 'en' | 'fa';
+}
+
+const fa = Astro.props.lang === 'fa';
+const files = [
+  ['cities.csv', fa ? 'شهرها، CSV' : 'Cities, CSV'],
+  ['cities.json', fa ? 'شهرها، JSON' : 'Cities, JSON'],
+  ['provinces.csv', fa ? 'استان‌ها، CSV' : 'Provinces, CSV'],
+  ['iran-cities.sql', fa ? 'همه، SQL' : 'Everything, SQL'],
+  ['iran-provinces.geojson', fa ? 'مرزها، GeoJSON' : 'Borders, GeoJSON'],
+];
+---
+
+<div class="downloads not-content">
+  {
+    files.map(([file, label]) => (
+      <a class="button button-quiet" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/data/${file}`} download>
+        {label}
+      </a>
+    ))
+  }
+</div>

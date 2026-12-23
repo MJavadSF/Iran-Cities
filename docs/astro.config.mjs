@@ -12,14 +12,23 @@ export default defineConfig({
       description: 'Every province and city of Iran, in Persian and English, with search, coordinates and boundaries.',
       logo: { src: './src/assets/logo.svg', replacesTitle: false },
       favicon: '/favicon.svg',
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/MJavadSF/Iran-Cities' }],
+      social: [
+        { icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/@code-plate/iran-cities' },
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/MJavadSF/Iran-Cities' },
+      ],
       editLink: { baseUrl: 'https://github.com/MJavadSF/Iran-Cities/edit/main/docs/' },
       defaultLocale: 'root',
       locales: {
         root: { label: 'English', lang: 'en' },
         fa: { label: 'فارسی', lang: 'fa', dir: 'rtl' },
       },
-      customCss: ['@fontsource-variable/vazirmatn', './src/styles/custom.css'],
+      components: { Hero: './src/components/Hero.astro', Footer: './src/components/Footer.astro' },
+      customCss: [
+        '@fontsource-variable/vazirmatn',
+        '@fontsource-variable/noto-kufi-arabic',
+        '@fontsource-variable/overpass',
+        './src/styles/custom.css',
+      ],
       sidebar: [
         {
           label: 'Guides',
