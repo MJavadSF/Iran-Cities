@@ -313,7 +313,7 @@ html:is([data-has-hero], :not([data-has-sidebar])) {
   --sl-content-width: 80rem !important;
 }
 
-html[data-has-hero] {
+[data-has-hero] .main-frame {
   overflow-x: clip;
 }
 
