@@ -188,6 +188,7 @@ jobs:
         working-directory: test/fixtures/next-app
         run: |
           npm init -y > /dev/null
+          npm pkg delete type
           npm install --no-audit --no-fund ../../../artifact/*.tgz next@${{ matrix.next }} react@${{ matrix.react }} react-dom@${{ matrix.react }} @types/react@${{ matrix.react }} @types/react-dom@${{ matrix.react }} @types/node typescript@5 zod
       - name: Build
         working-directory: test/fixtures/next-app
