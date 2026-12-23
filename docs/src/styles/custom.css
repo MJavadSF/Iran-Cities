@@ -313,6 +313,10 @@ html:is([data-has-hero], :not([data-has-sidebar])) {
   --sl-content-width: 80rem !important;
 }
 
+html[data-has-hero] {
+  overflow-x: clip;
+}
+
 [data-has-hero] .main-pane .content-panel {
   padding-block: 0;
 }
